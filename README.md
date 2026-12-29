@@ -36,7 +36,7 @@ Os plugins de ADR e de diagramas do curso não foram usados: o formato foi escri
 5. **Escrita.** ADRs, depois diagramas C4, índice e HLD. Cada motivo aponta para a fonte.
 6. **Conferência.** Scripts para o que é mecânico e releitura para o que é interpretação.
 7. **Revisão automática.** `/code-review` sobre a entrega publicada, com correções no HLD.
-8. **Revisão crítica das ADRs.** Uma lista de discordâncias e pontos a aprofundar, enviada à IA, que conferiu cada item nas fontes antes de mudar o texto.
+8. **Revisão crítica das ADRs.** Li as ADRs contra as fontes e escrevi uma lista de discordâncias e pontos a aprofundar. A IA conferiu cada item nas fontes antes de mudar o texto.
 
 Cruzar as fontes revelou pontos que nenhuma delas conta sozinha:
 
@@ -72,7 +72,7 @@ Com a primeira versão publicada, vieram a revisão automática e o pedido de co
 sim, corrija o HLD e o README
 ```
 
-O último foi a revisão crítica das ADRs. Trecho:
+O último foi a revisão crítica das ADRs, escrita por mim. Trecho:
 
 ```text
 1. ADR-007: "o contrato resistiu ao tempo" não bate com o código (o mais grave). A frase se apoia só no Slack de 2023. O histórico mostra duas mudanças na v1 já em produção:
@@ -84,7 +84,7 @@ Isso contraria a regra da própria decisão. O correto é registrar a divergênc
 
 ## Erros da IA e como apareceram
 
-Os três primeiros estavam nos rascunhos e foram pegos na etapa de conferência, antes do primeiro commit. Os demais já estavam publicados: o quarto apareceu no `/code-review`, e os três últimos, na revisão crítica das ADRs.
+Os três primeiros estavam nos rascunhos e foram pegos na etapa de conferência, antes do primeiro commit. Os demais já estavam publicados: o quarto apareceu no `/code-review`, e os três últimos fui eu que encontrei, na revisão crítica das ADRs.
 
 ### 1. Causa inventada na ADR da API
 
@@ -128,7 +128,7 @@ Os três primeiros estavam nos rascunhos e foram pegos na etapa de conferência,
 - **O que denunciou:** as mensagens seguintes do mesmo canal. O disco tinha dumps antigos e caiu para 52% depois da limpeza. Sobre a VPS, há só o plano: "a VPS desliga dia 30".
 - **Correção:** a [ADR-009](docs/adrs/ADR-009-migracao-da-vps-para-aws.md) descarta o disco como indício e trata o desligamento como plano não confirmado.
 
-A mesma revisão aprofundou as ADRs [010](docs/adrs/ADR-010-anexos-no-s3-com-url-pre-assinada.md), [012](docs/adrs/ADR-012-criptografia-de-campos-sensiveis.md), [013](docs/adrs/ADR-013-schema-unico-com-tenant-id.md), [014](docs/adrs/ADR-014-evento-de-mudanca-de-status-do-agendamento.md) e [015](docs/adrs/ADR-015-whatsapp-cloud-api-com-fallback-sms.md). Ao conferi-la, a IA achou mais um ponto: o aceite do WhatsApp só pode ser marcado na criação do paciente.
+A minha revisão também levou a aprofundar as ADRs [010](docs/adrs/ADR-010-anexos-no-s3-com-url-pre-assinada.md), [012](docs/adrs/ADR-012-criptografia-de-campos-sensiveis.md), [013](docs/adrs/ADR-013-schema-unico-com-tenant-id.md), [014](docs/adrs/ADR-014-evento-de-mudanca-de-status-do-agendamento.md) e [015](docs/adrs/ADR-015-whatsapp-cloud-api-com-fallback-sms.md). Ao conferi-la, a IA achou mais um ponto: o aceite do WhatsApp só pode ser marcado na criação do paciente.
 
 ## Como conferir
 

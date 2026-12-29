@@ -35,7 +35,8 @@ Os plugins de ADR e de diagramas do curso não foram usados: o formato foi escri
 4. **Seleção.** Cada candidata passou pela regra dos 3 Es: 15 viraram ADR e as demais estão na lista de descartadas do índice.
 5. **Escrita.** ADRs, depois diagramas C4, índice e HLD. Cada motivo aponta para a fonte.
 6. **Conferência.** Scripts para o que é mecânico e releitura para o que é interpretação.
-7. **Revisão.** `/code-review` sobre a entrega publicada, com correções no HLD.
+7. **Revisão automática.** `/code-review` sobre a entrega publicada, com correções no HLD.
+8. **Revisão crítica das ADRs.** Uma lista de discordâncias e pontos a aprofundar, enviada à IA, que conferiu cada item nas fontes antes de mudar o texto.
 
 Cruzar as fontes revelou pontos que nenhuma delas conta sozinha:
 
@@ -45,7 +46,7 @@ Cruzar as fontes revelou pontos que nenhuma delas conta sozinha:
 
 ## Prompts
 
-O trabalho foi conduzido com dois prompts, reproduzidos como foram escritos. O primeiro preparou o repositório:
+O trabalho foi conduzido com os pedidos abaixo, reproduzidos como foram escritos. O primeiro preparou o repositório:
 
 ```text
 https://github.com/devfullcycle/mba-ia-desafio-arqueologia-de-decisoes. Faça um fork público e clone o fork completo: o histórico de commits é material de trabalho, não detalhe.
@@ -61,9 +62,29 @@ esse é o desafio do meu curso, leia essas informacoes e faca o que é preciso
 
 O enunciado funcionou como as regras do trabalho: citar evidência em cada ADR, marcar Needs Input no que não tem resposta e não registrar opinião.
 
+Com a primeira versão publicada, vieram a revisão automática e o pedido de correção:
+
+```text
+/code-review
+```
+
+```text
+sim, corrija o HLD e o README
+```
+
+O último foi a revisão crítica das ADRs. Trecho:
+
+```text
+1. ADR-007: "o contrato resistiu ao tempo" não bate com o código (o mais grave). A frase se apoia só no Slack de 2023. O histórico mostra duas mudanças na v1 já em produção:
+- 5da94bb (2021-10-05): removeu profissional_id e servico_id da resposta e pôs objetos aninhados no lugar. É uma quebra de contrato.
+- 1cd87ff (2021-07-13): a lista de agendamentos passou a vir em páginas de 20. Um app antigo que não pagina veria só os 20 primeiros.
+
+Isso contraria a regra da própria decisão. O correto é registrar a divergência; se algum app quebrou, é Needs Input.
+```
+
 ## Erros da IA e como apareceram
 
-Os três primeiros estavam nos rascunhos e foram pegos na etapa de conferência, antes do primeiro commit. O quarto já estava publicado e apareceu em uma revisão pedida depois.
+Os três primeiros estavam nos rascunhos e foram pegos na etapa de conferência, antes do primeiro commit. Os demais já estavam publicados: o quarto apareceu no `/code-review`, e os três últimos, na revisão crítica das ADRs.
 
 ### 1. Causa inventada na ADR da API
 
@@ -88,6 +109,26 @@ Os três primeiros estavam nos rascunhos e foram pegos na etapa de conferência,
 - **O que a IA escreveu:** que um lembrete com falha nos dois canais parava em `failed_jobs`, que uma queda do Redis só tirava o limite de requisições da API e que só faltava caminho para criar clínicas.
 - **O que denunciou:** o comando `/code-review` do Claude Code, rodado sobre a entrega, com cada achado conferido no código em seguida. O `app/Console/Commands/EnfileirarLembretes.php` volta a selecionar todo agendamento sem `lembrete_enviado_em`; o `app/Http/Kernel.php` aplica o limitador a todas as rotas da API; e nenhuma rota cria entradas na lista de espera, profissionais ou serviços.
 - **Correção:** os riscos R8, R9 e R12 do [HLD](docs/HLD.md) foram reescritos, e entrou o R15, sobre o login do painel sem limite de tentativas, que faltava.
+
+### 5. Contrato da API dado como estável
+
+- **O que a IA escreveu:** "O contrato resistiu ao tempo", na ADR da API, com base só em uma mensagem do Slack de 2023.
+- **O que denunciou:** o histórico. `1cd87ff` paginou a lista de agendamentos e `5da94bb` trocou campos da resposta por objetos aninhados, os dois com a v1 já em produção.
+- **Correção:** a [ADR-007](docs/adrs/ADR-007-api-rest-versionada-na-url.md) registra a divergência entre a regra e o código e deixa como Needs Input se algum app quebrou.
+
+### 6. Benefício que nunca foi implementado
+
+- **O que a IA escreveu:** na ADR do Sanctum, a revogação simples como consequência positiva, sem ressalva.
+- **O que denunciou:** a busca no histórico. Nenhum commit apaga tokens e a API não tem rota de logout ou bloqueio. O próprio HLD já apontava isso no R5.
+- **Correção:** a [ADR-008](docs/adrs/ADR-008-autenticacao-do-app-com-sanctum.md) separa o que o modelo permite do que o código faz.
+
+### 7. Fonte lida pela metade
+
+- **O que a IA escreveu:** na ADR da AWS, que o disco em 85% era sinal de aperto e que a VPS foi desligada.
+- **O que denunciou:** as mensagens seguintes do mesmo canal. O disco tinha dumps antigos e caiu para 52% depois da limpeza. Sobre a VPS, há só o plano: "a VPS desliga dia 30".
+- **Correção:** a [ADR-009](docs/adrs/ADR-009-migracao-da-vps-para-aws.md) descarta o disco como indício e trata o desligamento como plano não confirmado.
+
+A mesma revisão aprofundou as ADRs [010](docs/adrs/ADR-010-anexos-no-s3-com-url-pre-assinada.md), [012](docs/adrs/ADR-012-criptografia-de-campos-sensiveis.md), [013](docs/adrs/ADR-013-schema-unico-com-tenant-id.md), [014](docs/adrs/ADR-014-evento-de-mudanca-de-status-do-agendamento.md) e [015](docs/adrs/ADR-015-whatsapp-cloud-api-com-fallback-sms.md). Ao conferi-la, a IA achou mais um ponto: o aceite do WhatsApp só pode ser marcado na criação do paciente.
 
 ## Como conferir
 

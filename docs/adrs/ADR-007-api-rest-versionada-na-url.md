@@ -30,7 +30,7 @@ API REST em `routes/api.php`, no mesmo monólito, com prefixo `/api/v1`. Uma mud
 
 ### Positivas
 
-- O contrato resistiu ao tempo: o app 3.0, em 2023, seguiu na v1 sem precisar de v2 [F1].
+- O app 3.0, em 2023, continuou na v1 sem que fosse criada uma v2 [F1].
 - A API entrou em produção em 2021-03-24, cerca de cinco semanas depois da decisão [F1].
 
 ### Negativas
@@ -38,9 +38,20 @@ API REST em `routes/api.php`, no mesmo monólito, com prefixo `/api/v1`. Uma mud
 - Uma eventual v2 obriga a manter as duas versões no ar até os pacientes atualizarem [F1].
 - No deploy de 2022-04-12, o erro 500 atingiu o painel e o app do paciente ao mesmo tempo [F3].
 
+## Divergência entre a regra e o código
+
+A decisão diz que o contrato não pode quebrar e que uma mudança grande vira v2. O histórico mostra mudanças na resposta da v1 depois de ela entrar em produção, em 2021-03-24:
+
+- `1cd87ff` (2021-07-13): a lista de agendamentos passou a vir em páginas de 20. Um app que não pagina recebe só os 20 primeiros.
+- `5da94bb` (2021-10-05): `profissional_id` e `servico_id` saíram da resposta e deram lugar aos objetos `profissional` e `servico`. Para um cliente que lia os campos antigos, é uma quebra de contrato.
+
+A frase do Slack de 2023 ("não precisou de v2") prova que a v2 não foi criada, não que a v1 ficou estável. Para o que mudou, esta ADR adota o código.
+
+> **Needs Input:** nenhuma fonte diz se alguma versão instalada do app quebrou, nem por que essas mudanças não viraram v2. Falta saber de Beatriz Nogueira se o app já estava preparado para elas.
+
 ## Evidências
 
-- Commits: `e75f608` (2021-03-04, prefixo `v1` e login), `c1f87bc` (2021-03-09, horários), `5d1b376` (2021-03-11, agendamentos), `b267361` (2021-03-17, cancelamento)
+- Commits: `e75f608` (2021-03-04, prefixo `v1` e login), `c1f87bc` (2021-03-09, horários), `5d1b376` (2021-03-11, agendamentos), `b267361` (2021-03-17, cancelamento), `1cd87ff` (2021-07-13, paginação), `5da94bb` (2021-10-05, objetos aninhados)
 - Arquivos: `routes/api.php`, `app/Http/Controllers/Api/V1/AgendamentoController.php`, `app/Http/Resources/AgendamentoResource.php`
 - [F1] [Slack #arquitetura](../../contexto/slack/arquitetura.md), 2021-02-17, 2021-03-24 e 2023-08-01
 - [F2] [docs/ARQUITETURA.md](../ARQUITETURA.md), "Próximos passos"

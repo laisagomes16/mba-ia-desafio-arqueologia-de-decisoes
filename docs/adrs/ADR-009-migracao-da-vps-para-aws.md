@@ -10,7 +10,7 @@
 
 ## Contexto e problema
 
-Desde 2019 a produção rodava numa única VPS, com nginx, PHP-FPM, PostgreSQL e cron no mesmo servidor [F1]. As fontes mostram sinais de aperto em 2020: o PostgreSQL "apertado na VPS de tarde" e o disco em 85% [F2]. Nenhuma delas liga esses sinais à migração.
+Desde 2019 a produção rodava numa única VPS, com nginx, PHP-FPM, PostgreSQL e cron no mesmo servidor [F1]. Em fevereiro de 2020, Rafael disse que o PostgreSQL já ficava "apertado na VPS de tarde" [F2], mas nenhuma fonte liga isso à migração. O alerta de disco em 85%, de maio de 2020, não serve de indício: eram dumps antigos, e o uso caiu para 52% depois da limpeza [F2].
 
 ## Fatores da decisão
 
@@ -25,7 +25,7 @@ Desde 2019 a produção rodava numa única VPS, com nginx, PHP-FPM, PostgreSQL e
 
 ## Decisão
 
-Mover a produção para a AWS: PostgreSQL no RDS, Redis no ElastiCache, aplicação e worker rodando lá, com a VPS desligada no fim de junho de 2021 [F2]. No repositório, a mudança aparece na configuração para rodar atrás do balanceador, na remoção dos scripts da VPS e no scheduler em contêiner próprio, no lugar do cron do servidor.
+Mover a produção para a AWS: PostgreSQL no RDS, Redis no ElastiCache, aplicação e worker rodando lá. O plano era desligar a VPS no dia 30 de junho de 2021 [F2]; nenhuma fonte confirma o desligamento. No repositório, a mudança aparece na configuração para rodar atrás do balanceador, na remoção dos scripts da VPS e no scheduler em contêiner próprio, no lugar do cron do servidor.
 
 ## Consequências
 
@@ -49,6 +49,6 @@ Mover a produção para a AWS: PostgreSQL no RDS, Redis no ElastiCache, aplicaç
 - Commits: `69b2887` (2021-05-11, balanceador), `cad4e26` (2021-06-08, remove os scripts da VPS), `d93c79b` (2021-06-15, scheduler em contêiner)
 - Arquivos: `docker-compose.yml`, `scripts/deploy.sh` (no histórico), `scripts/crontab` (no histórico)
 - [F1] [docs/ARQUITETURA.md](../ARQUITETURA.md), "Infraestrutura"
-- [F2] [Slack #arquitetura](../../contexto/slack/arquitetura.md), 2020-02-12, 2020-05-06, 2021-06-07 e 2021-08-10
+- [F2] [Slack #arquitetura](../../contexto/slack/arquitetura.md), 2020-02-12, 2020-05-06 a 2020-05-11, 2021-06-07 e 2021-08-10
 - [F3] [Postmortem do deploy de 2022-04-12](../postmortems/2022-04-12-deploy-travado.md), "Contexto da infraestrutura"
 - [F4] [Ata da reunião de multi-tenancy, 2022-05-20](../../contexto/atas/2022-05-20-reuniao-tenancy.md), opção (b)

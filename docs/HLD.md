@@ -153,7 +153,7 @@ erDiagram
 | `lista_espera` | Data desejada e `avisado_em` |
 | `personal_access_tokens`, `failed_jobs`, `password_resets` | Tabelas do framework, sem `tenant_id` |
 
-Os horários dos agendamentos são gravados no horário local da clínica, sem fuso.
+Os horários dos agendamentos são gravados no horário local da clínica, sem fuso na coluna. Quem compara com o "agora" precisa calculá-lo no fuso da clínica (`Tenant::agora()`), e não com o relógio do banco.
 
 ## 6. Interfaces públicas
 
@@ -209,7 +209,7 @@ Observações sobre o código atual, sem proposta de correção.
 
 | # | Risco | Evidência |
 |---|---|---|
-| R1 | **O escopo de clínica falha aberto.** Sem `TenantContext` definido, o filtro não é aplicado e a consulta enxerga todas as clínicas. Jobs e comandos rodam assim e dependem de filtrar por conta própria. | `app/Tenancy/TenantScope.php`; `app/Jobs/EnviarLembreteAgendamento.php` |
+| R1 | **O escopo de clínica falha aberto.** Sem `TenantContext` definido, o filtro não é aplicado e a consulta enxerga todas as clínicas. Jobs e comandos rodam assim e dependem de filtrar por conta própria. Os testes de isolamento não cobrem jobs nem a lista de espera. | `app/Tenancy/TenantScope.php`; `app/Jobs/EnviarLembreteAgendamento.php` |
 | R2 | **O banco não garante a clínica.** `tenant_id` aceita nulo nas tabelas migradas em 2022. | `database/migrations/2022_06_09_162000_add_tenant_id_to_tabelas_da_clinica.php` |
 | R3 | **Proxy não confiável.** A confiança no balanceador, configurada em `69b2887`, se perdeu no upgrade para o Laravel 10 (`40d1dc9`). Atrás de um balanceador, o IP visto é o dele, e o limite por IP do login da API passa a ser dividido entre todos. O código permite concluir isso; o efeito em produção não foi observado. | `app/Http/Middleware/TrustProxies.php`; `app/Providers/RouteServiceProvider.php` |
 | R4 | **Papéis sem efeito.** Qualquer usuário da clínica acessa todas as telas, inclusive notas clínicas. | `app/Models/User.php`; `routes/web.php` |
@@ -224,3 +224,8 @@ Observações sobre o código atual, sem proposta de correção.
 | R13 | **Produção não está descrita no repositório.** Não há infraestrutura como código nem pipeline. | Ausência no HEAD |
 | R14 | **Documentação antiga induz a erro.** O documento de 2019 descreve um sistema que mudou. | [ARQUITETURA.md](ARQUITETURA.md) |
 | R15 | **Login do painel sem limite de tentativas.** `POST /login` não tem limitador, então nada no código freia a tentativa de senhas em série. Como os papéis não restringem acesso (R4), uma senha descoberta abre os dados da clínica, inclusive notas clínicas. | `routes/web.php`; `app/Http/Controllers/Auth/LoginController.php` |
+| R16 | **Lembrete aceito e não entregue passa despercebido.** O SMS só sai se a chamada ao WhatsApp falhar. Não há webhook de status de entrega, e o agendamento é marcado como lembrado mesmo assim. | `app/Lembretes/CanalComFallback.php`; `routes/api.php` |
+| R17 | **O aceite do WhatsApp não pode ser alterado.** Só é marcado na criação do paciente e nasce falso; não há rota para editar o cadastro nem para retirar o aceite. | `app/Http/Controllers/PacienteController.php`; `routes/web.php` |
+| R18 | **Link de anexo vale sem login.** Quem tiver a URL pré-assinada acessa o arquivo por até 10 minutos. | `app/Anexos/ArmazenamentoAnexos.php` |
+| R19 | **Janela entre código novo e migration [rastro].** Em 2022 a pipeline publicava o código antes de migrar. Se a ordem não mudou, uma migration demorada afeta todas as clínicas ao mesmo tempo. | [Postmortem](postmortems/2022-04-12-deploy-travado.md) |
+| R20 | **O contrato da v1 já mudou em produção.** Não há teste que fixe o formato completo da resposta, e a regra de criar uma v2 não foi seguida em 2021 ([ADR-007](adrs/ADR-007-api-rest-versionada-na-url.md)). | `app/Http/Resources/AgendamentoResource.php` |

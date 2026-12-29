@@ -39,11 +39,21 @@ Gravar `cpf` e `notas_clinicas` criptografados pela aplicação, com o cast `enc
 - Mais uma chave secreta para guardar fora do banco [F1].
 - Os dados existentes precisaram ser convertidos em todos os schemas [F2].
 
+## Recomendações da DPO além da criptografia
+
+| Recomendação [F1] | O que as fontes mostram |
+|---|---|
+| Testes automatizados de isolamento entre clínicas | Criados em `f61f605` (2022-06-21); os limites estão na [ADR-013](ADR-013-schema-unico-com-tenant-id.md) |
+| Registrar a mudança no relatório de impacto (RIPD) | A ata deixou com Rafael a tarefa de avisar a DPO [F2]; não há registro de que foi feito |
+| Restringir e registrar o acesso direto ao banco de produção | Não aparece na ata nem em outra fonte |
+
+> **Needs Input:** falta saber se o RIPD foi atualizado e se o acesso direto ao banco foi restringido e registrado.
+
 ## Lacunas
 
 > **Needs Input:** em 2022-05-20 faltava confirmar que a conversão tinha rodado sem pendência em todos os schemas, com prazo para 2022-05-27 [F2]. Nenhuma fonte registra a confirmação; só se sabe que a janela da unificação foi concluída depois.
 
-> **Needs Input:** as fontes não dizem onde as chaves ficam em produção nem se há plano de rotação.
+> **Needs Input:** as fontes não dizem onde as chaves ficam em produção nem se há plano de rotação. O `.env.example` traz valores preenchidos para `CPF_HASH_KEY`, desde `98ff77d`, e para `APP_KEY`, desde `d1d3c8e` (2024-08-20). Um comentário no arquivo diz que a primeira é "chave fixa de desenvolvimento"; sobre a `APP_KEY` não há nota. Falta confirmar que a produção usa outros valores.
 
 ## Evidências
 

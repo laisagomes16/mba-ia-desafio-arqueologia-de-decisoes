@@ -33,14 +33,27 @@ Todas as tabelas de clínica ficam em um schema só, com `tenant_id`. Uma trait 
 
 ### Positivas
 
-- A migration roda uma vez só, qualquer que seja o número de clínicas, e o deploy deixa de ter estado misto [F2].
+- A migration roda uma vez só, qualquer que seja o número de clínicas [F2].
+- Deixa de haver clínicas em versões diferentes do banco durante o deploy [F2]. A ressalva sobre a ordem do deploy está abaixo.
 - Menos conexões e metadados no banco e, como efeito colateral, a possibilidade de um RDS menor [F2]. Em 2023, Thiago confirmou que a conta "caiu bastante depois disso" [F4].
 
 ### Negativas
 
 - A separação física deixa de existir. Uma consulta fora do escopo global (SQL cru, `DB::table`, `withoutGlobalScopes`) pode trazer dados de outra clínica; a mitigação combinada foram testes de isolamento e revisão obrigatória [F2].
+- O escopo global só filtra quando há um `TenantContext` definido. Sem ele, como nos jobs e comandos, a consulta alcança todas as clínicas (`app/Tenancy/TenantScope.php`).
 - A reescrita do comando de lembretes introduziu uma comparação de horário em UTC, e lembretes saíram 3 horas adiantados até a correção de 2022-11-08 (`81c9949`) [F4].
 - Os tokens do app não foram copiados na unificação (`f60eb60`).
+
+## A volta à alternativa descartada em 2019
+
+Em essência, esta é a opção que a [ADR-003](ADR-003-isolamento-por-schema-por-clinica.md) descartou: tabelas compartilhadas com uma coluna que identifica a clínica. O risco apontado em 2019, uma consulta sem o filtro mostrar dados de outra clínica, volta a existir, e a ata de 2022 o reconhece [F2]. A ata não menciona a de 2019; a comparação é desta reconstrução. O que mudou entre as duas:
+
+- **O custo do modelo anterior apareceu.** Com 380 clínicas, a migration por schema parou o sistema por horas [F1].
+- **O filtro deixou de depender de cada consulta.** O escopo global o aplica nos models [F2].
+- **O impacto de um vazamento diminuiu.** CPF e notas clínicas ficam cifrados, conforme a [ADR-012](ADR-012-criptografia-de-campos-sensiveis.md) [F3].
+- **Passou a haver testes de isolamento** [F2].
+
+A opção (c), RLS, não foi fechada: Rafael registrou que ela pode ser revisitada se o time ganhar experiência [F2].
 
 ## Divergência sobre o motivo
 
@@ -53,8 +66,10 @@ Todas as tabelas de clínica ficam em um schema só, com `tenant_id`. Uma trait 
 
 ## Diferenças entre o combinado e o código
 
-- A ata previa que os jobs carregassem o `tenant_id` no payload. Em `827b1b7` o job passou a receber só o id do agendamento, e continua assim no HEAD (`app/Jobs/EnviarLembreteAgendamento.php`). Nenhuma fonte explica a mudança (**Needs Input**).
-- Depois da unificação a API ainda identificou a clínica pelo cabeçalho `X-Clinica` por duas semanas, até `9356b12` (2022-07-12).
+- **Estado misto no deploy.** A ata diz que ele deixa de existir [F2]. Isso vale entre clínicas. Mas o postmortem registra que a pipeline publica o código antes de migrar [F1]. Com um schema só, a janela entre as duas etapas fica curta, "em segundos" nas palavras do postmortem, mas não some, e passa a valer para todas as clínicas ao mesmo tempo. **Needs Input:** nenhuma fonte diz se essa ordem mudou.
+- **Testes de isolamento.** A ata pedia que "nenhuma rota, consulta ou job" enxergasse dados de outra clínica [F2]. `tests/Feature/Tenancy/IsolamentoEntreClinicasTest.php` cobre pacientes, agenda, busca por CPF, status, anexos e cancelamento pelo app; não cobre jobs nem a lista de espera.
+- **Payload dos jobs.** A ata previa que os jobs carregassem o `tenant_id` no payload. Em `827b1b7` o job passou a receber só o id do agendamento, e continua assim no HEAD (`app/Jobs/EnviarLembreteAgendamento.php`). Nenhuma fonte explica a mudança (**Needs Input**).
+- **Cabeçalho da API.** Depois da unificação a API ainda identificou a clínica pelo cabeçalho `X-Clinica` por duas semanas, até `9356b12` (2022-07-12).
 
 ## Evidências
 

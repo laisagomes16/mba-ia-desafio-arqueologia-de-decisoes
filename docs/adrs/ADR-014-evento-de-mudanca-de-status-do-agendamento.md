@@ -36,6 +36,7 @@ Lidas do código, já que não há rastro.
 ### Negativas
 
 - Os listeners não implementam `ShouldQueue`: rodam de forma síncrona, na própria requisição.
+- O listener da lista de espera só grava `avisado_em` e escreve no log. Apesar do nome e da mensagem do commit, nenhum aviso é enviado ao paciente ou à clínica (`app/Listeners/AvisarListaEspera.php`).
 - O evento só sai por `alterarStatus()`. Quem gravar o status por outro caminho não o dispara.
 
 ## Evidências

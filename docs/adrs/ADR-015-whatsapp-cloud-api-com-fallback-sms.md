@@ -38,6 +38,8 @@ O WhatsApp é o canal principal em todas as clínicas, pela Cloud API da Meta, c
 
 - Exige template aprovado no gerenciador da Meta [F2].
 - Exige o aceite do paciente; quem não aceitou continua no SMS, e os dois provedores precisam ser mantidos [F2].
+- O fallback só cobre falha na chamada HTTP. A aplicação não tem webhook para receber o status de entrega, então uma mensagem aceita pela Meta e não entregue não gera SMS (`app/Lembretes/CanalComFallback.php`, `routes/api.php`).
+- O aceite nasce desmarcado e só pode ser marcado na criação do paciente: não há rota para editar um cadastro existente (`routes/web.php`).
 
 ## Situação dos canais anteriores
 
@@ -48,6 +50,10 @@ O SMS da [ADR-006](ADR-006-sms-via-twilio-para-lembretes.md) deixou de ser o can
 - **Piloto antes do código.** Rafael situa o piloto em julho e agosto, mas o primeiro commit do canal é `174d1ba`, de 2023-09-05, e o do aceite, `e1dc55f`, de 2023-09-06.
 
 > **Needs Input:** falta saber como o piloto rodou, já que a `main` ainda não tinha o canal.
+
+- **Alcance no lançamento.** O anúncio diz que o WhatsApp é o canal principal "em todas as clínicas" [F2], mas o campo de aceite entrou seis dias antes, com valor padrão falso, e nenhum commit o preenche para quem já era paciente.
+
+> **Needs Input:** falta saber quantos pacientes tinham aceitado e recebiam WhatsApp de fato, e como o aceite dos pacientes antigos foi registrado.
 
 ## Evidências
 

@@ -29,7 +29,7 @@ Sanctum, com um token por dispositivo; "revogar é apagar a linha" [F1]. Em 2021
 
 ### Positivas
 
-- Revogar um token é apagar uma linha [F1].
+- O modelo permite revogar um token apagando uma linha [F1]. A revogação em si não foi implementada (ver abaixo).
 - Uma dependência de terceiro a menos [F1].
 
 ### Negativas
@@ -40,6 +40,13 @@ Sanctum, com um token por dispositivo; "revogar é apagar a linha" [F1]. Em 2021
 ## Situação atual
 
 Emendada pela [ADR-013](ADR-013-schema-unico-com-tenant-id.md): a tabela de tokens foi para o schema único e, desde `9356b12` (2022-07-12), a clínica vem do dono do token, sem o cabeçalho. O slug continua sendo enviado no login. O uso do Sanctum não mudou.
+
+## Diferenças entre o combinado e o código
+
+- **Revogação.** Poder derrubar o token foi o motivo de preferir o Sanctum ao JWT, mas nenhum commit da `main` apaga tokens e a API não tem rota de logout nem de bloqueio (`routes/api.php`).
+- **Um token por dispositivo.** Não é garantido: cada login chama `createToken` e cria mais um, sem remover o anterior do mesmo aparelho (`app/Http/Controllers/Api/V1/AuthController.php`).
+
+> **Needs Input:** nenhuma fonte diz como um acesso é derrubado na prática. Falta saber se alguém apaga a linha direto no banco ou se a necessidade nunca surgiu.
 
 ## Lacunas
 

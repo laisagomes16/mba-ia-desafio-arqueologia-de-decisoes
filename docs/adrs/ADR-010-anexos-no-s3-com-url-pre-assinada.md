@@ -35,6 +35,7 @@ Guardar os anexos no S3 e entregar o download por URL pré-assinada (`temporaryU
 ### Negativas
 
 - Exigiu copiar cerca de 41 mil arquivos com um comando próprio e conferir as contagens antes de apagar o disco local [F1].
+- O controle de acesso ao arquivo mudou. Antes, o Laravel conferia o login em cada download [F2]. Agora ele confere ao gerar o link, e quem tiver o link acessa o arquivo por até 10 minutos, sem login (`app/Anexos/ArmazenamentoAnexos.php`).
 - O ambiente de desenvolvimento passou a precisar de um serviço compatível com S3 (`72295a3`).
 
 ## Evidências
@@ -42,3 +43,4 @@ Guardar os anexos no S3 e entregar o download por URL pré-assinada (`temporaryU
 - Commits: `72295a3` (2021-08-10, disco S3), `1eec607` (2021-08-11, upload e URL temporária), `220dd2e` (2021-08-12, comando de cópia)
 - Arquivos: `app/Anexos/ArmazenamentoAnexos.php`, `app/Http/Controllers/AnexoController.php`, `config/filesystems.php`, `app/Console/Commands/MigrarAnexosParaS3.php` (no histórico)
 - [F1] [Slack #arquitetura](../../contexto/slack/arquitetura.md), 2021-08-10 a 2021-08-19
+- [F2] [docs/ARQUITETURA.md](../ARQUITETURA.md), "Anexos"

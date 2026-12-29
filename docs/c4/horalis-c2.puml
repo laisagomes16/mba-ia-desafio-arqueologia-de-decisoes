@@ -1,0 +1,41 @@
+@startuml horalis-c2
+!include <C4/C4_Container>
+
+title Horalis - C2 Containers (estado atual)
+
+Person(equipe, "Equipe da clínica", "Recepção, profissional e administrador")
+System_Ext(app_mobile, "App do paciente", "Aplicativo móvel")
+
+System_Boundary(horalis, "Horalis") {
+  Container(nginx, "Servidor web", "nginx", "Recebe o HTTP, serve estáticos e repassa ao PHP")
+  Container(app, "Aplicação", "PHP 8.2, Laravel 10, PHP-FPM", "Painel em Blade e API REST v1")
+  Container(worker, "Worker", "PHP 8.2, Laravel queue:work", "Consome as filas notificacoes e default e envia os lembretes")
+  Container(scheduler, "Scheduler", "PHP 8.2, Laravel schedule:work", "Enfileira os lembretes a cada 10 minutos")
+  ContainerDb(postgres, "Banco de dados", "PostgreSQL 16", "Clínicas, usuários, agenda, pacientes, tokens e jobs com falha")
+  ContainerDb(redis, "Redis", "Redis 7", "Fila, sessões, cache e travas")
+  ContainerDb(s3, "Armazenamento de anexos", "Amazon S3 (s3mock no desenvolvimento)", "Exames e documentos")
+}
+
+System_Ext(whatsapp, "WhatsApp Cloud API", "Meta")
+System_Ext(twilio, "Twilio", "SMS")
+System_Ext(sentry, "Sentry", "Monitoramento de erros")
+
+Rel(equipe, nginx, "Usa o painel", "HTTPS")
+Rel(app_mobile, nginx, "Chama /api/v1", "REST/JSON sobre HTTPS")
+Rel(nginx, app, "Repassa as requisições", "FastCGI, porta 9000")
+Rel(app, postgres, "Lê e grava", "SQL via PDO, porta 5432")
+Rel(app, redis, "Sessões, cache e limite de requisições", "RESP via Predis, porta 6379")
+Rel(app, s3, "Grava anexos", "API S3 sobre HTTPS")
+Rel(equipe, s3, "Baixa anexos por URL pré-assinada", "HTTPS")
+Rel(scheduler, postgres, "Busca agendamentos sem lembrete", "SQL via PDO, porta 5432")
+Rel(scheduler, redis, "Enfileira jobs e grava travas", "RESP via Predis, porta 6379")
+Rel(worker, redis, "Consome jobs", "RESP via Predis, porta 6379")
+Rel(worker, postgres, "Lê o agendamento e marca o envio", "SQL via PDO, porta 5432")
+Rel(worker, whatsapp, "Envia o lembrete (principal)", "JSON sobre HTTPS")
+Rel(worker, twilio, "Envia o lembrete (fallback)", "Formulário sobre HTTPS")
+Rel(app, sentry, "Reporta exceções", "HTTPS")
+Rel(worker, sentry, "Reporta exceções", "HTTPS")
+Rel(scheduler, sentry, "Reporta exceções", "HTTPS")
+
+SHOW_LEGEND()
+@enduml

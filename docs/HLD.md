@@ -8,7 +8,7 @@ Retrato do sistema no último commit do repositório base (`683762f`), conferido
 
 A Horalis é um SaaS de agendamento para clínicas. O sistema precisa:
 
-- dar à equipe da clínica um painel web com agenda, pacientes, anexos e lista de espera;
+- dar à equipe da clínica um painel web com agenda, pacientes e anexos, além da consulta a profissionais e à lista de espera;
 - dar ao app do paciente uma API estável para ver horários, marcar, reagendar e cancelar;
 - lembrar o paciente da consulta com até 24 horas de antecedência;
 - atender muitas clínicas na mesma instalação sem que uma veja dados da outra. Eram 900 clínicas ativas em fevereiro de 2025 [rastro: [Slack #geral](../contexto/slack/geral.md)].
@@ -171,7 +171,7 @@ Limite de 60 requisições por minuto, por usuário autenticado ou por IP.
 
 ### Painel
 
-Rotas web em `routes/web.php`: login, agenda, agendamentos, anexos, pacientes (com busca por nome e por CPF), profissionais e lista de espera.
+Rotas web em `routes/web.php`: login, agenda, agendamentos, anexos, pacientes (com busca por nome e por CPF), profissionais e lista de espera. As telas de profissionais e da lista de espera são só de leitura (ver R12).
 
 ### Operação
 
@@ -216,10 +216,11 @@ Observações sobre o código atual, sem proposta de correção.
 | R5 | **Tokens do app não expiram** e a API não tem rota para revogar. Cada login cria um token novo, sem remover o anterior do mesmo dispositivo. | `config/sanctum.php`; `app/Http/Controllers/Api/V1/AuthController.php` |
 | R6 | **Marcação dupla pelo painel.** A API trava o profissional na transação; o painel só verifica o conflito e depois grava. | `app/Http/Controllers/AgendamentoController.php` |
 | R7 | **A lista de espera não avisa ninguém.** O listener grava `avisado_em` e escreve em log, mas não envia mensagem. | `app/Listeners/AvisarListaEspera.php` |
-| R8 | **Lembrete repetido ou perdido.** Se o provedor aceitar a mensagem e a resposta falhar, o fallback ou a nova tentativa envia de novo. Se os dois canais falharem em todas as tentativas, o job vai para `failed_jobs`. | `app/Lembretes/CanalComFallback.php` |
-| R9 | **Redis concentra funções.** Uma queda atinge painel, limite de requisições da API e lembretes ao mesmo tempo. | `.env.example`; `config/session.php` |
+| R8 | **Lembrete repetido ou perdido.** Se o provedor aceitar a mensagem e a resposta falhar, o fallback ou a nova tentativa envia de novo. Se os dois canais falharem em todas as tentativas, o job vai para `failed_jobs`, mas o scheduler enfileira outro quando a trava de 1 hora expira, enquanto `lembrete_enviado_em` estiver vazio. O lembrete só se perde se a consulta começar antes de um envio dar certo; reprocessar `failed_jobs` à mão pode duplicar o envio. | `app/Lembretes/CanalComFallback.php`; `app/Console/Commands/EnfileirarLembretes.php` |
+| R9 | **Redis concentra funções.** Uma queda atinge ao mesmo tempo o painel, que guarda a sessão nele, os lembretes e toda a API v1, inclusive o login do app: todas as rotas da API passam pelo limitador de requisições, que usa o cache em Redis. | `.env.example`; `config/session.php`; `config/cache.php`; `app/Http/Kernel.php` |
 | R10 | **Chaves sem rotação prevista.** Trocar `APP_KEY` ou `CPF_HASH_KEY` inutiliza dados cifrados ou hashes já gravados. | `config/app.php`; `app/Criptografia/HashCpf.php` |
 | R11 | **CPF duplicado possível.** A unicidade por clínica é checada só na aplicação; o índice de `cpf_hash` não é único. | `app/Http/Controllers/PacienteController.php` |
-| R12 | **Criar clínica não tem caminho no código.** O comando que fazia isso saiu com o modelo antigo de isolamento (`827b1b7`). Falta saber como é feito hoje. | Comandos em `app/Console/Commands` |
+| R12 | **Vários cadastros não têm caminho no código.** Fora do seed, nenhuma rota ou comando cria clínicas, usuários do painel, profissionais, serviços, disponibilidades, bloqueios ou entradas na lista de espera. O comando que criava clínicas saiu com o modelo antigo de isolamento (`827b1b7`). Falta saber como esses dados entram hoje. | `routes/web.php`; `routes/api.php`; `app/Console/Commands` |
 | R13 | **Produção não está descrita no repositório.** Não há infraestrutura como código nem pipeline. | Ausência no HEAD |
 | R14 | **Documentação antiga induz a erro.** O documento de 2019 descreve um sistema que mudou. | [ARQUITETURA.md](ARQUITETURA.md) |
+| R15 | **Login do painel sem limite de tentativas.** `POST /login` não tem limitador, então nada no código freia a tentativa de senhas em série. Como os papéis não restringem acesso (R4), uma senha descoberta abre os dados da clínica, inclusive notas clínicas. | `routes/web.php`; `app/Http/Controllers/Auth/LoginController.php` |

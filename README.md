@@ -35,6 +35,7 @@ Os plugins de ADR e de diagramas do curso não foram usados: o formato foi escri
 4. **Seleção.** Cada candidata passou pela regra dos 3 Es: 15 viraram ADR e as demais estão na lista de descartadas do índice.
 5. **Escrita.** ADRs, depois diagramas C4, índice e HLD. Cada motivo aponta para a fonte.
 6. **Conferência.** Scripts para o que é mecânico e releitura para o que é interpretação.
+7. **Revisão.** `/code-review` sobre a entrega publicada, com correções no HLD.
 
 Cruzar as fontes revelou pontos que nenhuma delas conta sozinha:
 
@@ -62,7 +63,7 @@ O enunciado funcionou como as regras do trabalho: citar evidência em cada ADR, 
 
 ## Erros da IA e como apareceram
 
-Os erros abaixo estavam nos rascunhos e foram pegos na etapa de conferência, antes do primeiro commit.
+Os três primeiros estavam nos rascunhos e foram pegos na etapa de conferência, antes do primeiro commit. O quarto já estava publicado e apareceu em uma revisão pedida depois.
 
 ### 1. Causa inventada na ADR da API
 
@@ -81,6 +82,12 @@ Os erros abaixo estavam nos rascunhos e foram pegos na etapa de conferência, an
 - **O que a IA escreveu:** que o CPF devia ser criptografado porque "identifica o paciente", citando o e-mail da DPO.
 - **O que denunciou:** a releitura do [e-mail](contexto/emails/2022-05-03-dpo-criptografia.md). Ele justifica as notas clínicas como dado de saúde, mas não dá essa razão para o CPF.
 - **Correção:** a [ADR-012](docs/adrs/ADR-012-criptografia-de-campos-sensiveis.md) registra o pedido para os dois campos e a justificativa só onde ela existe.
+
+### 4. Riscos do HLD que não batiam com o código
+
+- **O que a IA escreveu:** que um lembrete com falha nos dois canais parava em `failed_jobs`, que uma queda do Redis só tirava o limite de requisições da API e que só faltava caminho para criar clínicas.
+- **O que denunciou:** o comando `/code-review` do Claude Code, rodado sobre a entrega, com cada achado conferido no código em seguida. O `app/Console/Commands/EnfileirarLembretes.php` volta a selecionar todo agendamento sem `lembrete_enviado_em`; o `app/Http/Kernel.php` aplica o limitador a todas as rotas da API; e nenhuma rota cria entradas na lista de espera, profissionais ou serviços.
+- **Correção:** os riscos R8, R9 e R12 do [HLD](docs/HLD.md) foram reescritos, e entrou o R15, sobre o login do painel sem limite de tentativas, que faltava.
 
 ## Como conferir
 

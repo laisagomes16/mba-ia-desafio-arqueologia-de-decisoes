@@ -2,8 +2,6 @@
 
 Reconstrução das decisões arquiteturais da Horalis, um SaaS de agendamento para clínicas, e retrato da arquitetura atual. Tudo parte do código, do histórico do git e dos rastros deixados pelo time. O que as fontes não respondem está marcado como **Needs Input**.
 
-Enunciado original: [devfullcycle/mba-ia-desafio-arqueologia-de-decisoes](https://github.com/devfullcycle/mba-ia-desafio-arqueologia-de-decisoes).
-
 ## Onde está cada parte
 
 Ordem sugerida de leitura:
@@ -31,16 +29,9 @@ O [docs/ARQUITETURA.md](docs/ARQUITETURA.md) é um documento de 2019, mantido co
 5. **Escrita.** Primeiro as ADRs, depois os diagramas C4, o índice, o HLD e o README.
 6. **Conferência.** Scripts para o que é mecânico, compilação dos diagramas com PlantUML e `/code-review`.
 7. **Minha revisão.** Li as ADRs contra as fontes e escrevi do que discordava e o que faltava aprofundar. A IA conferiu cada ponto nas fontes antes de corrigir.
+8. **Teste da seleção.** Pedi que a regra dos 3 Es fosse reaplicada às 15 ADRs e decidi o que mudar a partir do resultado.
 
 ## Prompts
-
-### Preparar o repositório com o histórico completo
-
-O histórico é uma das fontes, então o clone não podia ser raso.
-
-```text
-https://github.com/devfullcycle/mba-ia-desafio-arqueologia-de-decisoes. Faça um fork público e clone o fork completo: o histórico de commits é material de trabalho, não detalhe.
-```
 
 ### Revisar as ADRs contra as fontes
 
@@ -62,6 +53,20 @@ O que aprofundar
 ADR-013 (prioridade)
 - Volta à opção de 2019: ela adota, em essência, a alternativa que a ADR-003 descartou por risco de vazamento (clinica_id por tabela). Falta dizer isso e explicar o que mudou: criptografia, escopo global e testes.
 ```
+
+### Testar a seleção das ADRs
+
+```text
+aplique a regra dos 3 Es às 15 ADRs, sem alterar nada
+```
+
+A IA não reprovou nenhuma, mas pôs três no limite: 005, 011 e 014. A checagem também mostrou uma incoerência no índice: os horários sem fuso tinham sido descartados como "não evidentes", embora o efeito tenha aparecido no incidente de 2022. Com o resultado em mãos, respondi:
+
+```text
+mantenha a ADR-014 e corrija a justificativa dos horários sem fuso
+```
+
+A nova justificativa está nos candidatos descartados do [índice](docs/adrs/README.md).
 
 ## Erros da IA que encontrei
 
